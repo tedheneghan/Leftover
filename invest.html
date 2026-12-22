@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover: Invest</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="index.html">Overview</a><a href="transactions.html">Transactions</a><a href="invest.html" aria-current="page">Invest</a><a href="plan.html">Plan</a><a href="tools.html">Tools</a><a href="learn.html">Learn</a></nav></header>
+<main>
+<div class="card">
+<label>Import card or bank CSV (you can pick several)<input type="file" id="file" multiple accept=".csv,.tsv,.txt"></label>
+<label id="payBox">Monthly take-home pay ($)<input type="number" id="pay" min="0"></label>
+<div class="mute" id="status" aria-live="polite"></div>
+</div>
+
+<section id="invest">
+<div class="card">
+<label>Starting amount ($)<input type="number" id="start" value="1000" min="0"></label>
+<label>Add every month ($)<input type="number" id="add" min="0"></label>
+<label>Raise monthly amount each year (%)<input type="number" id="raise" value="2" min="0"></label>
+<label>Extra once a year ($)<input type="number" id="extra" value="0" min="0"></label>
+<label>Type of account<select id="preset"><option value="0.4">Regular savings, 0.4%</option><option value="4.2">High-yield savings, 4.2%</option><option value="5">Mixed stocks and bonds, 5%</option><option value="7" selected>Stock index fund, 7%</option><option value="">My own rate</option></select></label>
+<label>Yearly return (%)<input type="number" id="rate" value="7" step="0.1"></label>
+<label>Years<input type="number" id="years" value="10" min="1" max="60"></label>
+<label>Inflation (%)<input type="number" id="infl" value="3" step="0.1"></label>
+<small style="display:block">Savings rates are rough December 2026 levels and can change. Stock and mixed returns are assumptions: real returns swing and you can lose money. Taxes and fees are not included.</small>
+</div>
+<div class="card stats" id="result"></div>
+<div class="card"><h2>Growth by year</h2><small>Blue is money you put in, green is growth.</small><div id="growth"></div></div>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
