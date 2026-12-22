@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover: Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="index.html">Overview</a><a href="transactions.html" aria-current="page">Transactions</a><a href="invest.html">Invest</a><a href="plan.html">Plan</a></nav></header>
+<main>
+<div class="card">
+<label>Import card or bank CSV (you can pick several)<input type="file" id="file" multiple accept=".csv,.tsv,.txt"></label>
+<label id="payBox">Monthly take-home pay ($)<input type="number" id="pay" min="0"></label>
+<div class="mute" id="status" aria-live="polite"></div>
+</div>
+
+<section id="activity" class="card">
+<label>Search<input id="q" type="search"></label><label>Category<select id="cat"></select></label>
+<p id="shown"></p><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
