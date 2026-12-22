@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover</title>
+<meta name="claude:search" content="Leftover is a personal finance dashboard. Import credit card or bank CSV exports, review spending and recurring charges, project investments with monthly deposits, and plan savings goals. Clean navy banking style with tabs.">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#142033;--mute:#5a667a;--line:#dde2ea;--head:#102a4c;--a:#1f5fbf;--b:#2e9e78;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d131d;--card:#151e2c;--ink:#e7ecf4;--mute:#9aa7bb;--line:#29354a;--head:#0a1a31;--a:#6ea3f2;--b:#55c7a0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d131d;--card:#151e2c;--ink:#e7ecf4;--mute:#9aa7bb;--line:#29354a;--head:#0a1a31;--a:#6ea3f2;--b:#55c7a0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--head);color:#fff;padding:1.25rem max(1rem,calc(50% - 30rem)) 0}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 .75rem}
+nav{display:flex;gap:1.25rem;overflow-x:auto;margin-top:1rem}
+nav a{color:#c3d1e6;text-decoration:none;padding:.5rem 0;border-bottom:3px solid transparent}
+nav a[aria-current]{color:#fff;border-color:#fff;font-weight:600}
+main{max-width:62rem;margin:auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem;margin-bottom:1rem;overflow-x:auto}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}
+.stats div{margin:0}.stats b{display:block;font-size:1.55rem}
+.mute,small{color:var(--mute)}
+label{display:inline-flex;flex-direction:column;font-size:.85rem;color:var(--mute);margin:0 .75rem .75rem 0}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem;max-width:100%}
+.row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0}
+.bar{display:flex;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{background:var(--a)}.bar i+i{background:var(--b)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.4rem;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
+nav{gap:.25rem;padding-top:4px}
+nav a{padding:.5rem .9rem;border-radius:8px 8px 0 0;transition:background .2s,color .2s,transform .2s}
+nav a:hover{background:#ffffff24;color:#fff;transform:translateY(-3px)}
+nav a:active{transform:none}
+nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+input[type=file]{border:0;padding:.25rem 0;background:none}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;background:var(--a);color:var(--card);border:0;border-radius:8px;padding:.55rem 1.1rem;margin-right:.75rem;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}
+input[type=file]::file-selector-button:hover{transform:translateY(-2px);box-shadow:0 6px 16px #1f5fbf66;filter:brightness(1.12)}
+input[type=file]::file-selector-button:active{transform:scale(.97);box-shadow:none}
+select,input{transition:border-color .2s,box-shadow .2s}
+select{cursor:pointer}
+select:hover,input:not([type=file]):hover{border-color:var(--a);box-shadow:0 0 0 3px #1f5fbf2e}
+tbody tr:hover{background:var(--bg)}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:1.5rem 1rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}nav a:hover,input[type=file]::file-selector-button:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="#overview">Overview</a><a href="#activity">Transactions</a><a href="#invest">Invest</a><a href="#plan">Plan</a></nav></header>
+<main>
+<div class="card">
+<label>Import card or bank CSV (you can pick several)<input type="file" id="file" multiple accept=".csv,.tsv,.txt"></label>
+<label id="payBox">Monthly take-home pay ($)<input type="number" id="pay" min="0"></label>
+<div class="mute" id="status" aria-live="polite"></div>
+</div>
+
+<section id="overview">
+<label>Period<select id="period"></select></label>
+<div class="card stats" id="stats"></div>
+<div class="grid"><div class="card"><h2>Month by month</h2><small>Blue is spending, against your highest month.</small><div id="months"></div></div>
+<div class="card"><h2>Where it went</h2><div id="cats"></div></div></div>
+</section>
+
+<section id="activity" class="card">
+<label>Search<input id="q" type="search"></label><label>Category<select id="cat"></select></label>
+<p id="shown"></p><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<section id="invest">
+<div class="card">
+<label>Starting amount ($)<input type="number" id="start" value="1000" min="0"></label>
+<label>Add every month ($)<input type="number" id="add" min="0"></label>
+<label>Raise monthly amount each year (%)<input type="number" id="raise" value="2" min="0"></label>
+<label>Extra once a year ($)<input type="number" id="extra" value="0" min="0"></label>
+<label>Type of account<select id="preset"><option value="0.4">Regular savings, 0.4%</option><option value="4.2">High-yield savings, 4.2%</option><option value="5">Mixed stocks and bonds, 5%</option><option value="7" selected>Stock index fund, 7%</option><option value="">My own rate</option></select></label>
+<label>Yearly return (%)<input type="number" id="rate" value="7" step="0.1"></label>
+<label>Years<input type="number" id="years" value="10" min="1" max="60"></label>
+<label>Inflation (%)<input type="number" id="infl" value="3" step="0.1"></label>
+<small style="display:block">Savings rates are rough December 2026 levels and can change. Stock and mixed returns are assumptions: real returns swing and you can lose money. Taxes and fees are not included.</small>
+</div>
+<div class="card stats" id="result"></div>
+<div class="card"><h2>Growth by year</h2><small>Blue is money you put in, green is growth.</small><div id="growth"></div></div>
+</section>
+
+<section id="plan" class="grid">
+<div class="card"><h2>Savings goal</h2><label>Goal ($)<input type="number" id="goal" value="10000"></label><label>Saved so far ($)<input type="number" id="have" value="0"></label><p id="goalOut"></p></div>
+<div class="card"><h2>Emergency fund</h2><div id="fund"></div></div>
+<div class="card"><h2>50/30/20 check</h2><small>A common rule of thumb: 50% needs, 30% wants, 20% savings.</small><div id="rule"></div></div>
+<div class="card"><h2>Repeating charges</h2><small>Same name and amount in 3 or more months.</small><div id="repeat"></div></div>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script>
+const $=id=>document.getElementById(id),num=id=>Math.max(0,Number($(id).value)||0);
+const money=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=a=>a.reduce((s,t)=>s+t.amount,0);
+const line=(n,v,...w)=>`<div class="row"><span>${esc(n)}</span><span>${v}</span></div>`+(w.length?`<div class="bar">${w.map(x=>`<i style="width:${Math.max(0,x*100)}%"></i>`).join("")}</div>`:"");
+const stat=(n,v)=>`<div><span class="mute">${n}</span><b>${v}</b></div>`;
+const label=m=>new Date(m+"-15T12:00").toLocaleString("en-US",{month:"short",year:"numeric"});
+let data=[];
+
+const RULES=[["groceries",/grocer|market|aldi|kroger|jewel|costco|trader|whole foods/],["dining",/restaurant|dining|food|drink|cafe|coffee|starbucks|mcdonald|chipotle|doordash|grubhub|uber ?eats|pizza/],["gas",/\bgas\b|fuel|shell|exxon|speedway|chevron|\bbp\b/],["transportation",/uber|lyft|transit|metra|parking|toll/],["subscriptions",/netflix|spotify|hulu|disney|prime|subscription|apple\.com/],["utilities",/electric|comed|nicor|water|utilit|bills/],["phone",/verizon|t-mobile|at&t|phone/],["travel",/airline|hotel|airbnb|travel|delta|united air/],["medical",/pharmacy|cvs|walgreens|medical|health|dental/],["shopping",/amazon|target|walmart|shop|merchandise/]];
+const NEEDS=/rent|mortgage|utilit|internet|phone|grocer|insurance|^gas$|transport|car payment|loan|medical/i;
+
+function split(text){
+  const d=text.split("\n")[0].includes("\t")?"\t":",",out=[[]];let cell="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"'&&!cell)q=true;
+    else if(c===d){out.at(-1).push(cell.trim());cell=""}
+    else if(c==="\n"){out.at(-1).push(cell.trim());cell="";out.push([])}
+    else if(c!=="\r")cell+=c}
+  out.at(-1).push(cell.trim());return out.filter(r=>r.some(Boolean));
+}
+function day(s){
+  let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);if(m)return m[0];
+  m=/^(\d\d?)\/(\d\d?)\/(\d{2}|\d{4})$/.exec(s);
+  return m&&+m[1]<=12?`${m[3].length<4?"20":""}${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`:null;
+}
+const cash=s=>Number(String(s||"").replace(/[$,\s]/g,"").replace(/^\((.*)\)$/,"-$1"))||0;
+
+function parse(text){
+  const rows=split(text.replace(/^\uFEFF/,""));
+  // Original six-column format from the Java program
+  const own=rows.filter(r=>r.length>=6&&/^(income|expense)$/.test(r[4])&&day(r[3]));
+  if(own.length)return own.map(r=>({date:day(r[3]),name:r[5],cat:r[5],type:r[4],amount:cash(r[2])}));
+  const h=rows.findIndex(r=>r.some(c=>/date/i.test(c))&&r.some(c=>/amount|debit/i.test(c)));
+  if(h<0)return[];
+  const head=rows[h].map(c=>c.toLowerCase()),col=re=>head.findIndex(c=>re.test(c));
+  const D=col(/date/),N=col(/desc|merchant|payee|name/),A=col(/amount/),Db=col(/debit/),Cr=col(/credit/),C=col(/category/),T=col(/^type|transaction type/);
+  const body=rows.slice(h+1).filter(r=>day(r[D]||""));
+  // Some banks export purchases as negative numbers, others as positive
+  const sign=Db<0&&body.filter(r=>cash(r[A])<0).length>body.length/2?-1:1;
+  return body.flatMap(r=>{
+    const name=r[N]||"Unknown",amount=Db>=0?Math.abs(cash(r[Db]))-Math.abs(cash(r[Cr])):sign*cash(r[A]);
+    if(!amount||(amount<0&&/payment|autopay|thank you/i.test(name+" "+(r[T]||""))))return[];
+    const hit=RULES.find(x=>x[1].test((name+" "+(r[C]||"")).toLowerCase()));
+    return[{date:day(r[D]),name,amount,type:"expense",cat:hit?hit[0]:(r[C]||"other").toLowerCase()}];
+  });
+}
+
+function draw(){
+  const months=[...new Set(data.map(t=>t.date.slice(0,7)))].sort(),p=$("period").value;
+  const hasIncome=data.some(t=>t.type==="income"),pay=hasIncome?0:num("pay");
+  $("payBox").hidden=hasIncome;
+  const view=data.filter(t=>!p||t.date.startsWith(p)),out=view.filter(t=>t.type==="expense");
+  const n=p?1:months.length,income=sum(view.filter(t=>t.type==="income"))+pay*n,spent=sum(out),left=income-spent,known=income>0;
+  $("stats").innerHTML=stat("Income",known?money(income):"Add your pay")+stat("Spending",money(spent))+stat("Left over",known?money(left):"–")+stat("Savings rate",known?(left/income*100).toFixed(1)+"%":"–");
+  const by=months.map(m=>sum(data.filter(t=>t.type==="expense"&&t.date.startsWith(m)))),top=Math.max(...by,1);
+  $("months").innerHTML=months.map((m,i)=>line(label(m),money(by[i]),by[i]/top)).join("");
+  const cats={};out.forEach(t=>cats[t.cat]=(cats[t.cat]||0)+t.amount);
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML=sorted.map(([c,v])=>line(c,money(v)+(known?` <small>${(v/income*100).toFixed(1)}% of income</small>`:""),v/spent)).join("");
+
+  const avg=sum(data.filter(t=>t.type==="expense"))/months.length;
+  $("fund").innerHTML=line("Average month of spending",money(avg))+line("3 months",money(avg*3))+line("6 months",money(avg*6));
+  const needs=sum(out.filter(t=>NEEDS.test(t.cat)));
+  $("rule").innerHTML=known?[["Needs",needs,50],["Wants",spent-needs,30],["Savings",left,20]].map(([k,v,g])=>line(`${k} (guide ${g}%)`,(v/income*100).toFixed(0)+"%",v/income)).join(""):"<p>Add your monthly pay to see this.</p>";
+  const seen={};data.filter(t=>t.type==="expense"&&t.amount>0).forEach(t=>(seen[t.name+"|"+t.amount.toFixed(2)]??=new Set).add(t.date.slice(0,7)));
+  const rep=Object.entries(seen).filter(x=>x[1].size>=3).map(([k])=>[k.slice(0,k.lastIndexOf("|")),+k.slice(k.lastIndexOf("|")+1)]).sort((a,b)=>b[1]-a[1]);
+  $("repeat").innerHTML=rep.length?rep.map(([k,v])=>line(k,money(v))).join(""):"<p>None found.</p>";
+  list();goal();
+}
+function list(){
+  const q=$("q").value.toLowerCase(),c=$("cat").value,p=$("period").value;
+  const hit=data.filter(t=>(!p||t.date.startsWith(p))&&(!c||t.cat===c)&&t.name.toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  $("shown").textContent=`${hit.length} transactions for the period chosen on Overview. Spending ${money(sum(hit.filter(t=>t.type==="expense")))}.`+(hit.length>200?" Showing the newest 200.":"");
+  $("rows").innerHTML=hit.slice(0,200).map(t=>`<tr><td>${t.date}</td><td>${esc(t.name)}</td><td>${esc(t.cat)}</td><td>${t.type==="income"?"+":""}${money(t.amount)}</td></tr>`).join("");
+}
+function goal(){
+  const need=num("goal")-num("have"),add=num("add");
+  $("goalOut").textContent=need<=0?"You’ve reached this goal.":add?`Saving ${money(add)} a month (set on Invest), you’d get there in ${Math.ceil(need/add)} months, before any interest.`:"Enter a monthly amount on the Invest tab.";
+}
+function invest(){
+  const years=Math.min(60,Math.max(1,Math.round(num("years")))),r=Math.pow(1+num("rate")/100,1/12)-1;
+  let bal=num("start"),put=bal,add=num("add");const rows=[];
+  for(let y=1;y<=years;y++){
+    for(let m=0;m<12;m++){bal=bal*(1+r)+add;put+=add}
+    bal+=num("extra");put+=num("extra");add*=1+num("raise")/100;rows.push([y,bal,put]);
+  }
+  $("result").innerHTML=stat("Final value",money(bal))+stat("You put in",money(put))+stat("Growth",money(bal-put))+stat("In today’s dollars",money(bal/Math.pow(1+num("infl")/100,years)));
+  $("growth").innerHTML=rows.map(([y,b,p])=>line("Year "+y,money(b),p/(bal||1),(b-p)/(bal||1))).join("");
+  goal();
+}
+function use(list,msg){
+  data=list;
+  const months=[...new Set(data.map(t=>t.date.slice(0,7)))].sort().reverse();
+  $("period").replaceChildren(new Option("All months",""),...months.map(m=>new Option(label(m),m)));
+  $("cat").replaceChildren(new Option("All categories",""),...[...new Set(data.map(t=>t.cat))].sort().map(c=>new Option(c,c)));
+  const net=data.reduce((s,t)=>s+(t.type==="income"?t.amount:-t.amount),0);
+  $("add").value=Math.max(0,Math.round(net/months.length));
+  $("status").textContent=msg;draw();invest();
+}
+function tab(){
+  const id=["activity","invest","plan"].includes(location.hash.slice(1))?location.hash.slice(1):"overview";
+  document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+$("file").onchange=async e=>{
+  try{
+    const sets=await Promise.all([...e.target.files].map(async f=>parse(await f.text()))),all=sets.flat();
+    if(all.length)use(all,`Imported ${all.length} transactions from ${sets.length} file(s). They stay on this device.`+(sets.some(s=>!s.length)?" One or more files couldn’t be read.":""));
+    else $("status").textContent="No transactions found. Use a CSV with date, description and amount columns.";
+  }catch{$("status").textContent="That file couldn’t be read. Try exporting it again as CSV."}
+};
+$("period").onchange=$("pay").oninput=draw;
+$("q").oninput=$("cat").onchange=list;
+$("goal").oninput=$("have").oninput=goal;
+["start","add","raise","extra","rate","years","infl"].forEach(i=>$(i).oninput=invest);
+$("preset").onchange=()=>{if($("preset").value){$("rate").value=$("preset").value;invest()}};
+$("rate").addEventListener("input",()=>$("preset").value="");
+addEventListener("hashchange",tab);
+tab();
+use(parse("id\tuserId\tamount\tdate\tcategory\tnote\n1\t1\t1450.00\t2025-01-01\texpense\trent\n2\t1\t71.09\t2025-01-02\texpense\tshopping\n3\t1\t81.69\t2025-01-03\texpense\tgroceries\n4\t1\t1872.40\t2025-01-03\tincome\tsalary\n5\t1\t64.99\t2025-01-04\texpense\tinternet\n6\t1\t34.99\t2025-01-05\texpense\tgym\n7\t1\t55.00\t2025-01-07\texpense\tphone\n8\t1\t13.44\t2025-01-08\texpense\tdining\n9\t1\t22.29\t2025-01-08\texpense\tshopping\n10\t1\t39.90\t2025-01-08\texpense\tdining\n11\t1\t62.35\t2025-01-09\texpense\tgroceries\n12\t1\t128.50\t2025-01-09\texpense\tinsurance\n13\t1\t36.08\t2025-01-10\texpense\tgas\n14\t1\t28.48\t2025-01-12\texpense\tsubscriptions\n15\t1\t22.56\t2025-01-13\texpense\tshopping\n16\t1\t11.90\t2025-01-14\texpense\tdining\n17\t1\t296.12\t2025-01-15\texpense\tcar payment\n18\t1\t1872.40\t2025-01-17\tincome\tsalary\n19\t1\t120.28\t2025-01-18\texpense\tutilities\n20\t1\t15.07\t2025-01-19\texpense\tdining\n21\t1\t40.24\t2025-01-20\texpense\tgas\n22\t1\t63.65\t2025-01-20\texpense\tgroceries\n23\t1\t214.00\t2025-01-20\texpense\tstudent loan\n24\t1\t61.48\t2025-01-27\texpense\tgroceries\n25\t1\t1872.40\t2025-01-31\tincome\tsalary\n26\t1\t1450.00\t2025-02-01\texpense\trent\n27\t1\t64.99\t2025-02-04\texpense\tinternet\n28\t1\t83.15\t2025-02-04\texpense\tgroceries\n29\t1\t34.99\t2025-02-05\texpense\tgym\n30\t1\t33.32\t2025-02-07\texpense\tdining\n31\t1\t55.00\t2025-02-07\texpense\tphone\n32\t1\t128.50\t2025-02-09\texpense\tinsurance\n33\t1\t44.14\t2025-02-10\texpense\tgas\n34\t1\t31.81\t2025-02-11\texpense\tdining\n35\t1\t89.00\t2025-02-11\texpense\tmedical\n36\t1\t28.48\t2025-02-12\texpense\tsubscriptions\n37\t1\t45.58\t2025-02-12\texpense\tshopping\n38\t1\t65.07\t2025-02-13\texpense\tgroceries\n39\t1\t1872.40\t2025-02-14\tincome\tsalary\n40\t1\t296.12\t2025-02-15\texpense\tcar payment\n41\t1\t29.95\t2025-02-18\texpense\tdining\n42\t1\t91.62\t2025-02-18\texpense\tgroceries\n43\t1\t135.64\t2025-02-18\texpense\tutilities\n44\t1\t11.92\t2025-02-19\texpense\tdining\n45\t1\t214.00\t2025-02-20\texpense\tstudent loan\n46\t1\t33.85\t2025-02-22\texpense\tgas\n47\t1\t64.18\t2025-02-24\texpense\tgroceries\n48\t1\t34.54\t2025-02-26\texpense\tshopping\n49\t1\t1872.40\t2025-02-28\tincome\tsalary\n50\t1\t1450.00\t2025-03-01\texpense\trent\n51\t1\t92.47\t2025-03-02\texpense\tgroceries\n52\t1\t95.28\t2025-03-03\texpense\tshopping\n53\t1\t64.99\t2025-03-04\texpense\tinternet\n54\t1\t34.99\t2025-03-05\texpense\tgym\n55\t1\t54.73\t2025-03-05\texpense\tdining\n56\t1\t34.24\t2025-03-06\texpense\tgas\n57\t1\t55.00\t2025-03-07\texpense\tphone\n58\t1\t128.50\t2025-03-09\texpense\tinsurance\n59\t1\t28.48\t2025-03-12\texpense\tsubscriptions\n60\t1\t87.71\t2025-03-13\texpense\tgroceries\n61\t1\t10.92\t2025-03-14\texpense\tdining\n62\t1\t912.00\t2025-03-14\tincome\ttax refund\n63\t1\t1872.40\t2025-03-14\tincome\tsalary\n64\t1\t296.12\t2025-03-15\texpense\tcar payment\n65\t1\t37.08\t2025-03-18\texpense\tdining\n66\t1\t101.19\t2025-03-18\texpense\tutilities\n67\t1\t101.77\t2025-03-18\texpense\tgroceries\n68\t1\t91.31\t2025-03-19\texpense\tshopping\n69\t1\t214.00\t2025-03-20\texpense\tstudent loan\n70\t1\t12.80\t2025-03-22\texpense\tdining\n71\t1\t26.16\t2025-03-23\texpense\tdining\n72\t1\t35.13\t2025-03-23\texpense\tgas\n73\t1\t94.54\t2025-03-25\texpense\tgroceries\n74\t1\t24.37\t2025-03-27\texpense\tdining\n75\t1\t1872.40\t2025-03-28\tincome\tsalary\n76\t1\t1450.00\t2025-04-01\texpense\trent\n77\t1\t33.19\t2025-04-04\texpense\tdining\n78\t1\t64.99\t2025-04-04\texpense\tinternet\n79\t1\t34.99\t2025-04-05\texpense\tgym\n80\t1\t45.18\t2025-04-05\texpense\tdining\n81\t1\t99.82\t2025-04-05\texpense\tgroceries\n82\t1\t31.01\t2025-04-06\texpense\tdining\n83\t1\t46.64\t2025-04-07\texpense\tdining\n84\t1\t55.00\t2025-04-07\texpense\tphone\n85\t1\t48.85\t2025-04-09\texpense\tgas\n86\t1\t61.64\t2025-04-09\texpense\tgroceries\n87\t1\t99.27\t2025-04-09\texpense\tshopping\n88\t1\t128.50\t2025-04-09\texpense\tinsurance\n89\t1\t1872.40\t2025-04-11\tincome\tsalary\n90\t1\t17.23\t2025-04-12\texpense\tdining\n91\t1\t28.48\t2025-04-12\texpense\tsubscriptions\n92\t1\t28.16\t2025-04-13\texpense\tdining\n93\t1\t296.12\t2025-04-15\texpense\tcar payment\n94\t1\t43.61\t2025-04-18\texpense\tshopping\n95\t1\t96.83\t2025-04-18\texpense\tgroceries\n96\t1\t107.79\t2025-04-18\texpense\tutilities\n97\t1\t214.00\t2025-04-20\texpense\tstudent loan\n98\t1\t32.43\t2025-04-22\texpense\tgas\n99\t1\t486.30\t2025-04-22\texpense\tcar repair\n100\t1\t1872.40\t2025-04-25\tincome\tsalary\n101\t1\t75.08\t2025-04-26\texpense\tgroceries\n102\t1\t57.61\t2025-04-27\texpense\tshopping\n103\t1\t33.33\t2025-04-28\texpense\tdining\n104\t1\t16.14\t2025-05-01\texpense\tdining\n105\t1\t1450.00\t2025-05-01\texpense\trent\n106\t1\t64.99\t2025-05-04\texpense\tinternet\n107\t1\t98.96\t2025-05-04\texpense\tgroceries\n108\t1\t34.99\t2025-05-05\texpense\tgym\n109\t1\t42.83\t2025-05-05\texpense\tdining\n110\t1\t32.23\t2025-05-07\texpense\tgas\n111\t1\t55.00\t2025-05-07\texpense\tphone\n112\t1\t120.00\t2025-05-08\texpense\tgifts\n113\t1\t128.50\t2025-05-09\texpense\tinsurance\n114\t1\t1872.40\t2025-05-09\tincome\tsalary\n115\t1\t28.48\t2025-05-12\texpense\tsubscriptions\n116\t1\t115.46\t2025-05-12\texpense\tgroceries\n117\t1\t100.76\t2025-05-15\texpense\tshopping\n118\t1\t296.12\t2025-05-15\texpense\tcar payment\n119\t1\t55.56\t2025-05-17\texpense\tdining\n120\t1\t62.98\t2025-05-17\texpense\tgroceries\n121\t1\t27.09\t2025-05-18\texpense\tdining\n122\t1\t86.61\t2025-05-18\texpense\tutilities\n123\t1\t24.61\t2025-05-19\texpense\tdining\n124\t1\t214.00\t2025-05-20\texpense\tstudent loan\n125\t1\t42.13\t2025-05-21\texpense\tdining\n126\t1\t1872.40\t2025-05-23\tincome\tsalary\n127\t1\t35.46\t2025-05-24\texpense\tgas\n128\t1\t71.92\t2025-05-24\texpense\tgroceries\n129\t1\t1450.00\t2025-06-01\texpense\trent\n130\t1\t51.84\t2025-06-03\texpense\tdining\n131\t1\t9.01\t2025-06-04\texpense\tdining\n132\t1\t64.99\t2025-06-04\texpense\tinternet\n133\t1\t34.99\t2025-06-05\texpense\tgym\n134\t1\t35.29\t2025-06-05\texpense\tdining\n135\t1\t81.54\t2025-06-06\texpense\tgroceries\n136\t1\t1872.40\t2025-06-06\tincome\tsalary\n137\t1\t40.37\t2025-06-07\texpense\tgas\n138\t1\t55.00\t2025-06-07\texpense\tphone\n139\t1\t105.90\t2025-06-09\texpense\tshopping\n140\t1\t128.50\t2025-06-09\texpense\tinsurance\n141\t1\t28.48\t2025-06-12\texpense\tsubscriptions\n142\t1\t39.07\t2025-06-12\texpense\tdining\n143\t1\t81.65\t2025-06-12\texpense\tgroceries\n144\t1\t31.67\t2025-06-13\texpense\tshopping\n145\t1\t296.12\t2025-06-15\texpense\tcar payment\n146\t1\t412.60\t2025-06-17\texpense\ttravel\n147\t1\t101.20\t2025-06-18\texpense\tutilities\n148\t1\t96.06\t2025-06-19\texpense\tgroceries\n149\t1\t38.46\t2025-06-20\texpense\tgas\n150\t1\t51.50\t2025-06-20\texpense\tshopping\n151\t1\t214.00\t2025-06-20\texpense\tstudent loan\n152\t1\t1872.40\t2025-06-20\tincome\tsalary\n153\t1\t69.44\t2025-06-23\texpense\tgroceries\n154\t1\t46.15\t2025-07-01\texpense\tdining\n155\t1\t1450.00\t2025-07-01\texpense\trent\n156\t1\t684.25\t2025-07-02\texpense\ttravel\n157\t1\t64.99\t2025-07-04\texpense\tinternet\n158\t1\t1872.40\t2025-07-04\tincome\tsalary\n159\t1\t34.99\t2025-07-05\texpense\tgym\n160\t1\t117.59\t2025-07-05\texpense\tgroceries\n161\t1\t55.00\t2025-07-07\texpense\tphone\n162\t1\t55.60\t2025-07-07\texpense\tdining\n163\t1\t128.50\t2025-07-09\texpense\tinsurance\n164\t1\t37.03\t2025-07-11\texpense\tgas\n165\t1\t28.48\t2025-07-12\texpense\tsubscriptions\n166\t1\t86.82\t2025-07-12\texpense\tgroceries\n167\t1\t296.12\t2025-07-15\texpense\tcar payment\n168\t1\t26.73\t2025-07-17\texpense\tdining\n169\t1\t63.15\t2025-07-18\texpense\tgroceries\n170\t1\t93.64\t2025-07-18\texpense\tutilities\n171\t1\t1872.40\t2025-07-18\tincome\tsalary\n172\t1\t214.00\t2025-07-20\texpense\tstudent loan\n173\t1\t97.43\t2025-07-21\texpense\tshopping\n174\t1\t35.62\t2025-07-23\texpense\tdining\n175\t1\t95.78\t2025-07-23\texpense\tshopping\n176\t1\t102.98\t2025-07-23\texpense\tgroceries\n177\t1\t35.07\t2025-07-25\texpense\tgas\n178\t1\t47.72\t2025-08-01\texpense\tdining\n179\t1\t1450.00\t2025-08-01\texpense\trent\n180\t1\t1872.40\t2025-08-01\tincome\tsalary\n181\t1\t79.34\t2025-08-03\texpense\tgroceries\n182\t1\t64.99\t2025-08-04\texpense\tinternet\n183\t1\t34.99\t2025-08-05\texpense\tgym\n184\t1\t34.36\t2025-08-07\texpense\tdining\n185\t1\t47.32\t2025-08-07\texpense\tgas\n186\t1\t55.00\t2025-08-07\texpense\tphone\n187\t1\t128.50\t2025-08-09\texpense\tinsurance\n188\t1\t89.96\t2025-08-10\texpense\tgroceries\n189\t1\t28.48\t2025-08-12\texpense\tsubscriptions\n190\t1\t44.82\t2025-08-12\texpense\tdining\n191\t1\t92.39\t2025-08-15\texpense\tshopping\n192\t1\t296.12\t2025-08-15\texpense\tcar payment\n193\t1\t1872.40\t2025-08-15\tincome\tsalary\n194\t1\t21.70\t2025-08-16\texpense\tdining\n195\t1\t108.88\t2025-08-18\texpense\tutilities\n196\t1\t77.78\t2025-08-20\texpense\tgroceries\n197\t1\t214.00\t2025-08-20\texpense\tstudent loan\n198\t1\t38.65\t2025-08-23\texpense\tdining\n199\t1\t46.06\t2025-08-23\texpense\tgas\n200\t1\t94.79\t2025-08-24\texpense\tgroceries\n201\t1\t108.90\t2025-08-24\texpense\tshopping\n202\t1\t1872.40\t2025-08-29\tincome\tsalary\n203\t1\t1450.00\t2025-09-01\texpense\trent\n204\t1\t62.83\t2025-09-04\texpense\tgroceries\n205\t1\t64.99\t2025-09-04\texpense\tinternet\n206\t1\t34.99\t2025-09-05\texpense\tgym\n207\t1\t30.26\t2025-09-06\texpense\tdining\n208\t1\t55.00\t2025-09-07\texpense\tphone\n209\t1\t71.61\t2025-09-09\texpense\tgroceries\n210\t1\t128.50\t2025-09-09\texpense\tinsurance\n211\t1\t47.97\t2025-09-10\texpense\tgas\n212\t1\t165.00\t2025-09-10\texpense\tmedical\n213\t1\t28.48\t2025-09-12\texpense\tsubscriptions\n214\t1\t1872.40\t2025-09-12\tincome\tsalary\n215\t1\t47.33\t2025-09-13\texpense\tdining\n216\t1\t60.61\t2025-09-13\texpense\tshopping\n217\t1\t296.12\t2025-09-15\texpense\tcar payment\n218\t1\t78.26\t2025-09-17\texpense\tgroceries\n219\t1\t108.20\t2025-09-18\texpense\tutilities\n220\t1\t214.00\t2025-09-20\texpense\tstudent loan\n221\t1\t25.29\t2025-09-21\texpense\tdining\n222\t1\t49.27\t2025-09-23\texpense\tgas\n223\t1\t32.61\t2025-09-24\texpense\tshopping\n224\t1\t105.11\t2025-09-24\texpense\tshopping\n225\t1\t18.77\t2025-09-25\texpense\tdining\n226\t1\t40.51\t2025-09-26\texpense\tdining\n227\t1\t95.44\t2025-09-26\texpense\tgroceries\n228\t1\t1872.40\t2025-09-26\tincome\tsalary\n229\t1\t41.37\t2025-09-27\texpense\tdining\n230\t1\t9.70\t2025-10-01\texpense\tdining\n231\t1\t41.17\t2025-10-01\texpense\tshopping\n232\t1\t1450.00\t2025-10-01\texpense\trent\n233\t1\t67.07\t2025-10-02\texpense\tgroceries\n234\t1\t64.99\t2025-10-04\texpense\tinternet\n235\t1\t30.26\t2025-10-05\texpense\tdining\n236\t1\t34.99\t2025-10-05\texpense\tgym\n237\t1\t238.90\t2025-10-06\texpense\tcar repair\n238\t1\t55.00\t2025-10-07\texpense\tphone\n239\t1\t128.50\t2025-10-09\texpense\tinsurance\n240\t1\t1872.40\t2025-10-10\tincome\tsalary\n241\t1\t49.81\t2025-10-11\texpense\tgas\n242\t1\t28.48\t2025-10-12\texpense\tsubscriptions\n243\t1\t106.39\t2025-10-12\texpense\tgroceries\n244\t1\t296.12\t2025-10-15\texpense\tcar payment\n245\t1\t45.73\t2025-10-17\texpense\tdining\n246\t1\t94.69\t2025-10-17\texpense\tgroceries\n247\t1\t109.72\t2025-10-18\texpense\tutilities\n248\t1\t214.00\t2025-10-20\texpense\tstudent loan\n249\t1\t42.42\t2025-10-21\texpense\tgas\n250\t1\t40.83\t2025-10-24\texpense\tdining\n251\t1\t1872.40\t2025-10-24\tincome\tsalary\n252\t1\t116.82\t2025-10-27\texpense\tgroceries\n253\t1\t18.55\t2025-10-28\texpense\tdining\n254\t1\t47.03\t2025-11-01\texpense\tdining\n255\t1\t51.77\t2025-11-01\texpense\tdining\n256\t1\t1450.00\t2025-11-01\texpense\trent\n257\t1\t103.82\t2025-11-03\texpense\tgroceries\n258\t1\t64.99\t2025-11-04\texpense\tinternet\n259\t1\t17.44\t2025-11-05\texpense\tdining\n260\t1\t34.65\t2025-11-05\texpense\tdining\n261\t1\t34.99\t2025-11-05\texpense\tgym\n262\t1\t55.00\t2025-11-07\texpense\tphone\n263\t1\t1872.40\t2025-11-07\tincome\tsalary\n264\t1\t49.06\t2025-11-08\texpense\tgas\n265\t1\t128.50\t2025-11-09\texpense\tinsurance\n266\t1\t73.56\t2025-11-11\texpense\tgroceries\n267\t1\t28.48\t2025-11-12\texpense\tsubscriptions\n268\t1\t296.12\t2025-11-15\texpense\tcar payment\n269\t1\t15.41\t2025-11-17\texpense\tdining\n270\t1\t23.68\t2025-11-18\texpense\tshopping\n271\t1\t62.39\t2025-11-18\texpense\tshopping\n272\t1\t81.72\t2025-11-18\texpense\tutilities\n273\t1\t108.05\t2025-11-19\texpense\tgroceries\n274\t1\t84.72\t2025-11-20\texpense\tshopping\n275\t1\t214.00\t2025-11-20\texpense\tstudent loan\n276\t1\t318.00\t2025-11-21\texpense\ttravel\n277\t1\t1872.40\t2025-11-21\tincome\tsalary\n278\t1\t65.69\t2025-11-22\texpense\tshopping\n279\t1\t112.60\t2025-11-23\texpense\tgroceries\n280\t1\t17.97\t2025-11-25\texpense\tdining\n281\t1\t27.76\t2025-11-25\texpense\tshopping\n282\t1\t43.08\t2025-11-25\texpense\tgas\n283\t1\t53.97\t2025-11-27\texpense\tdining\n284\t1\t1450.00\t2025-12-01\texpense\trent\n285\t1\t69.48\t2025-12-03\texpense\tgroceries\n286\t1\t64.99\t2025-12-04\texpense\tinternet\n287\t1\t34.99\t2025-12-05\texpense\tgym\n288\t1\t1872.40\t2025-12-05\tincome\tsalary\n289\t1\t40.42\t2025-12-06\texpense\tgas\n290\t1\t55.00\t2025-12-07\texpense\tphone\n291\t1\t43.26\t2025-12-08\texpense\tdining\n292\t1\t54.22\t2025-12-09\texpense\tdining\n293\t1\t104.34\t2025-12-09\texpense\tgroceries\n294\t1\t128.50\t2025-12-09\texpense\tinsurance\n295\t1\t28.48\t2025-12-12\texpense\tsubscriptions\n296\t1\t29.19\t2025-12-14\texpense\tshopping\n297\t1\t47.07\t2025-12-15\texpense\tshopping\n298\t1\t296.12\t2025-12-15\texpense\tcar payment\n299\t1\t365.00\t2025-12-15\texpense\tgifts\n300\t1\t33.88\t2025-12-16\texpense\tdining\n301\t1\t35.13\t2025-12-17\texpense\tdining\n302\t1\t124.76\t2025-12-18\texpense\tutilities\n303\t1\t750.00\t2025-12-19\tincome\tbonus\n304\t1\t1872.40\t2025-12-19\tincome\tsalary\n305\t1\t85.13\t2025-12-20\texpense\tgroceries\n306\t1\t214.00\t2025-12-20\texpense\tstudent loan\n307\t1\t40.14\t2025-12-22\texpense\tshopping\n308\t1\t22.58\t2025-12-23\texpense\tdining\n309\t1\t103.60\t2025-12-23\texpense\tgroceries\n310\t1\t50.49\t2025-12-24\texpense\tgas\n311\t1\t59.17\t2025-12-27\texpense\tshopping\n"),"Showing a made-up year of sample data. Import your own file to replace it.");
+</script>
+</body>
+</html>
