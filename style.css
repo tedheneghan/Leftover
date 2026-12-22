@@ -1,0 +1,74 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
+
+:root{color-scheme:light;--bg:#eef0f6;--card:#fff;--ink:#16213f;--mute:#57607a;--line:#dce0eb;--soft:#f5f6fa;--head:#16213f;--a:#2455c3;--b:#147a57;--win:#147a57;--win-ink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1424;--card:#181f34;--ink:#e9ecf7;--mute:#a3acc6;--line:#2c3553;--soft:#1f2741;--head:#090d19;--a:#86a8ff;--b:#4fd1a1;--win:#4fd1a1;--win-ink:#08241a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1424;--card:#181f34;--ink:#e9ecf7;--mute:#a3acc6;--line:#2c3553;--soft:#1f2741;--head:#090d19;--a:#86a8ff;--b:#4fd1a1;--win:#4fd1a1;--win-ink:#08241a}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,.big,.stats b{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif}
+
+/* Header with folder-style tabs */
+header{background:var(--head);color:#fff;padding:1.5rem max(1rem,calc(50% - 32rem)) 0}
+h1{font-size:2.5rem;font-weight:800;line-height:1.1;margin:0}
+h1::after{content:"What’s left after spending";display:block;font:400 .95rem "Public Sans",system-ui,sans-serif;color:#9fe3c6;margin-top:.25rem}
+nav{display:flex;gap:.25rem;overflow-x:auto;margin-top:1.25rem;padding-top:4px}
+nav a{color:#d3dbf5;background:#ffffff14;text-decoration:none;white-space:nowrap;padding:.6rem 1.1rem;border-radius:10px 10px 0 0;transition:background .2s,transform .2s}
+nav a:hover{background:#ffffff2e;color:#fff;transform:translateY(-3px)}
+nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700;transform:none}
+nav a:focus-visible{outline:2px solid var(--b);outline-offset:-3px}
+
+/* Layout */
+main{max-width:66rem;margin:auto;padding:1.5rem 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.25rem;overflow-x:auto}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));align-items:start}
+.grid>.card{margin:0}
+h2{font-size:1.3rem;line-height:1.25;margin:0 0 .9rem}
+.mute,small{color:var(--mute)}
+.big{font-size:2.8rem;font-weight:800;line-height:1.15;margin:0}
+
+/* Summary numbers: "Left over" is the one that stands out */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem}
+.stats div{padding:.6rem 1rem;border-left:3px solid var(--line)}
+.stats b{display:block;font-size:1.8rem;line-height:1.25}
+#stats div:nth-child(3){background:var(--win);color:var(--win-ink);border:0;border-radius:10px}
+#stats div:nth-child(3) span{color:inherit}
+
+/* Lists and bars */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.6rem 0 .25rem}
+.row>span:first-child{text-transform:capitalize;font-weight:600}
+.row>span:last-child{text-align:right}
+.bar{display:flex;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{background:var(--a)}
+.bar i+i{background:var(--b)}
+
+/* Forms and buttons */
+label{display:inline-flex;flex-direction:column;gap:.25rem;font-size:.85rem;font-weight:600;color:var(--mute);margin:0 1rem .9rem 0}
+input,select{font:inherit;font-weight:400;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem;max-width:100%;transition:border-color .2s,box-shadow .2s}
+select{cursor:pointer}
+input:hover,select:hover,input:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px #2455c32e}
+input[type=file]{border:2px dashed var(--line);padding:.7rem}
+button,input[type=file]::file-selector-button{font:inherit;font-weight:700;background:var(--a);color:var(--card);border:0;border-radius:8px;padding:.55rem 1.1rem;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}
+input[type=file]::file-selector-button{margin-right:.75rem}
+button:hover,input[type=file]::file-selector-button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2455c34d;filter:brightness(1.1)}
+button:active,input[type=file]::file-selector-button:active{transform:none;box-shadow:none}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#theme{float:right;background:transparent;color:#fff;border:1px solid #ffffff66}
+#quiz button{margin:0 .5rem .5rem 0;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:600}
+#quiz button:hover{border-color:var(--a)}
+
+/* Tables, budget extras and footer */
+table{width:100%;border-collapse:collapse}
+th{font-size:.85rem;color:var(--mute)}
+td,th{text-align:left;padding:.65rem .5rem;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+td:nth-child(3){text-transform:capitalize}
+tbody tr:hover{background:var(--soft)}
+.ring{margin:.5rem auto 1rem}
+.card .badge{background:var(--win);color:var(--win-ink);border-color:transparent;font-weight:600}
+.card .badge.off{background:var(--soft);color:var(--mute);border-color:var(--line)}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:2rem 1rem}
+
+@media(max-width:34rem){h1{font-size:2rem}main label{width:100%;margin-right:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}nav a:hover,button:hover,input[type=file]::file-selector-button:hover{transform:none}}
