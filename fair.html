@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover: Fair Money</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="index.html">Overview</a><a href="transactions.html">Transactions</a><a href="budget.html">Budget</a><a href="plan.html">Plan</a><a href="tools.html">Tools</a><a href="invest.html">Invest</a><a href="hustle.html">Side Hustle</a><a href="fair.html" aria-current="page">Fair Money</a><a href="learn.html">Learn</a></nav></header>
+<main>
+<section>
+<div class="card"><h2>Money isn’t equally cheap for everyone</h2><p>People without a bank account, or with little cash saved, often pay fees just to use their own money. In 2023, 4.2% of US households had no bank account. It was 1.9% of White households, 9.5% of Hispanic households and 10.6% of Black households.</p><small>Source: <a href="https://www.fdic.gov/news/press-releases/2024/fdic-survey-finds-96-percent-us-households-were-banked-2023">FDIC household survey, 2023</a></small></div>
+<div class="grid">
+<div class="card"><h2>What do fees cost you?</h2><small>Starting numbers are examples. Use your own.</small><br>
+<label>Checks cashed a month ($)<input type="number" id="f_checks" value="1200" min="0"></label>
+<label>Check cashing fee (%)<input type="number" id="f_rate" value="2" min="0" step="0.1"></label>
+<label>Overdrafts a month<input type="number" id="f_od" value="1" min="0"></label>
+<label>Fee for each ($)<input type="number" id="f_odfee" value="35" min="0"></label>
+<label>Other fees a month ($)<input type="number" id="f_other" value="5" min="0"></label>
+<p id="f_fees" aria-live="polite"></p></div>
+<div class="card"><h2>What a short loan really costs</h2><label>Borrow ($)<input type="number" id="f_loan" value="300" min="1"></label><label>Fee ($)<input type="number" id="f_loanfee" value="45" min="0"></label><label>Days until due<input type="number" id="f_days" value="14" min="1"></label><p class="big" id="f_apr"></p><p id="f_aprmath"></p></div>
+</div>
+<div class="card" style="margin-top:1.25rem"><h2>Uneven paycheck planner</h2><p>For tips, gig work, seasonal jobs or a small business. Enter six months of take-home pay, oldest first, and what you must pay each month.</p>
+<label>Month 1<input type="number" id="f_m1" value="2400" min="0"></label><label>Month 2<input type="number" id="f_m2" value="1700" min="0"></label><label>Month 3<input type="number" id="f_m3" value="2100" min="0"></label><label>Month 4<input type="number" id="f_m4" value="1500" min="0"></label><label>Month 5<input type="number" id="f_m5" value="2600" min="0"></label><label>Month 6<input type="number" id="f_m6" value="2200" min="0"></label><label>Monthly must-pays ($)<input type="number" id="f_need" value="2000" min="0"></label>
+<div class="stats" id="f_stats" aria-live="polite"></div><p id="f_note"></p></div>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script>
+(()=>{
+const months=[1,2,3,4,5,6].map(i=>"f_m"+i);
+const ids=["f_checks","f_rate","f_od","f_odfee","f_other","f_loan","f_loanfee","f_days","f_need",...months];
+keep("leftover-fair",ids,()=>{
+  const fees=num("f_checks")*num("f_rate")/100+num("f_od")*num("f_odfee")+num("f_other");
+  $("f_fees").textContent=`That’s ${money(fees)} a month and ${money(fees*12)} a year. Ask a bank or credit union about accounts with no monthly or overdraft fees.`;
+  const loan=num("f_loan"),fee=num("f_loanfee"),days=num("f_days");
+  const apr=loan&&days?fee/loan*365/days*100:null;
+  $("f_apr").textContent=apr===null?"–":Math.round(apr)+"% APR";
+  $("f_aprmath").textContent=apr===null?"Enter an amount and number of days.":`${money(fee)} ÷ ${money(loan)} × (365 ÷ ${days} days) × 100`;
+  const pay=months.map(num),need=num("f_need"),sorted=[...pay].sort((a,b)=>a-b);
+  let saved=0,lowest=0;
+  pay.forEach(x=>{saved+=x-need;lowest=Math.min(lowest,saved)});
+  const average=pay.reduce((a,b)=>a+b)/6;
+  $("f_stats").innerHTML=stat("Average",money(average))+stat("Median",money((sorted[2]+sorted[3])/2))+stat("Lowest month",money(sorted[0]))+stat("Cushion needed",money(Math.abs(lowest)));
+  $("f_note").textContent=average<need?"On average your must-pays are more than your pay, so a cushion alone won’t fix it. Look at costs, income or local aid programs.":lowest<0?`Starting with ${money(-lowest)} saved would have covered every short month, in the order you entered.`:"These six months never ran short, even with nothing saved first.";
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover: Side Hustle</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="index.html">Overview</a><a href="transactions.html">Transactions</a><a href="budget.html">Budget</a><a href="plan.html">Plan</a><a href="tools.html">Tools</a><a href="invest.html">Invest</a><a href="hustle.html" aria-current="page">Side Hustle</a><a href="fair.html">Fair Money</a><a href="learn.html">Learn</a></nav></header>
+<main>
+<section>
+<div class="card"><h2>Could this business make money?</h2><p>Test an idea before you spend anything. The numbers below are an example: bracelets sold online.</p>
+<label>Price per item ($)<input type="number" id="h_price" value="8" min="0" step="0.25"></label>
+<label>Materials per item ($)<input type="number" id="h_cost" value="2.5" min="0" step="0.25"></label>
+<label>Selling fees (% of price)<input type="number" id="h_fee" value="10" min="0" max="100"></label>
+<label>Startup cost ($)<input type="number" id="h_start" value="60" min="0"></label>
+<label>Monthly costs ($)<input type="number" id="h_fixed" value="15" min="0"></label>
+<label>Items sold a month<input type="number" id="h_units" value="30" min="0"></label>
+<label>Hours worked a month<input type="number" id="h_hours" value="12" min="0"></label></div>
+<div class="card stats" id="h_stats" aria-live="polite"></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))">
+<div class="card"><h2>Break-even graph</h2><small>Blue is money coming in. Green is money going out. Where they cross, you break even.</small><div id="h_graph"></div></div>
+<div class="card"><h2>Show the math</h2><div id="h_math"></div></div>
+<div class="card"><h2>Try other prices</h2><small>Assumes you sell the same number of items. In real life a higher price usually sells fewer, so test it.</small><table><thead><tr><th>Price</th><th>Profit a month</th></tr></thead><tbody id="h_prices"></tbody></table></div>
+<div class="card"><h2>Set aside for taxes</h2><p id="h_tax"></p><small>US self-employment tax only, not income tax. <a href="https://www.irs.gov/taxtopics/tc554">IRS Topic 554</a></small></div>
+</div>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script>
+(()=>{
+const ids=["h_price","h_cost","h_fee","h_start","h_fixed","h_units","h_hours"];
+keep("leftover-hustle",ids,()=>{
+  const [price,cost,fee,start,fixed,units,hours]=ids.map(num);
+  const margin=price*(1-fee/100)-cost,profit=margin*units-fixed;
+  const even=margin>0?Math.ceil(fixed/margin):null;
+  $("h_stats").innerHTML=stat("Profit per item",money(margin))+stat("Profit a month",money(profit))+stat("Sales to cover monthly costs",even===null?"Never":even+" items")+stat("Real hourly pay",hours?money(profit/hours):"–")+stat("Startup paid back in",!start?"No startup cost":profit>0?Math.ceil(start/profit)+(Math.ceil(start/profit)===1?" month":" months"):"Not yet");
+  $("h_math").innerHTML=`<p><b>Profit per item</b><br>${money(price)} − ${fee}% fees − ${money(cost)} materials = ${money(margin)}</p><p><b>Profit a month</b><br>${money(margin)} × ${units} items − ${money(fixed)} = ${money(profit)}</p><p><b>Break-even</b><br>${margin>0?`${money(fixed)} ÷ ${money(margin)}, rounded up = ${even} items`:"Each sale loses money or earns nothing, so raise the price or cut costs."}</p>`;
+
+  const max=Math.max(units,even||0,5)*1.4,top=Math.max(price*max,fixed+(cost+price*fee/100)*max,1);
+  const X=u=>20+u/max*290,Y=v=>170-v/top*155;
+  const path=(a,b,color)=>`<line x1="${X(0)}" y1="${Y(a)}" x2="${X(max)}" y2="${Y(b)}" style="stroke:var(${color});stroke-width:3"/>`;
+  $("h_graph").innerHTML=`<svg viewBox="0 0 320 195" style="width:100%" role="img" aria-label="Money in and money out by items sold"><path d="M20 10V170H312" style="fill:none;stroke:var(--mute)"/>${path(0,price*max,"--a")}${path(fixed,fixed+(cost+price*fee/100)*max,"--b")}${even!==null?`<circle cx="${X(fixed/margin)}" cy="${Y(price*fixed/margin)}" r="5" style="fill:var(--ink)"/>`:""}<text x="166" y="190" text-anchor="middle" style="fill:var(--mute);font-size:11px">Items sold a month (0 to ${Math.round(max)})</text><text x="26" y="18" style="fill:var(--mute);font-size:11px">${money(top)}</text></svg>`;
+
+  $("h_prices").innerHTML=[.75,1,1.25,1.5].map(k=>{const p=price*k;return `<tr><td>${money(p)}</td><td>${money((p*(1-fee/100)-cost)*units-fixed)}</td></tr>`}).join("");
+  const base=Math.max(0,profit*12)*.9235,tax=base>=400?base*.153:0;
+  $("h_tax").textContent=tax?`At this pace you’d earn ${money(profit*12)} a year. Set aside about ${money(tax/12)} a month (${money(tax)} a year).`:"At this pace you’re under the $400 level where self-employment tax starts.";
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leftover: Invest</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Leftover</h1>
+<nav><a href="index.html">Overview</a><a href="transactions.html">Transactions</a><a href="budget.html">Budget</a><a href="plan.html">Plan</a><a href="tools.html">Tools</a><a href="invest.html" aria-current="page">Invest</a><a href="hustle.html">Side Hustle</a><a href="fair.html">Fair Money</a><a href="learn.html">Learn</a></nav></header>
+<main>
+<div class="card">
+<label>Import card or bank CSV (you can pick several)<input type="file" id="file" multiple accept=".csv,.tsv,.txt"></label>
+<label id="payBox">Monthly take-home pay ($)<input type="number" id="pay" min="0"></label>
+<div class="mute" id="status" aria-live="polite"></div>
+</div>
+
+<section id="invest">
+<div class="card stats" id="pStats"></div>
+<div class="grid" style="margin-bottom:1.25rem">
+<div class="card"><h2>Trade</h2><label>Investment<select id="pFund"></select></label><label>Amount ($)<input type="number" id="pAmt" value="100" min="1"></label>
+<p><button id="pBuy">Buy</button> <button id="pSell">Sell</button> <button id="pCash">Add cash</button></p><p id="pMsg" aria-live="polite"></p></div>
+<div class="card"><h2>Every month</h2><label>Deposit ($)<input type="number" id="add" min="0"></label><label>Put the deposit in<select id="pAuto"></select></label>
+<p><button id="pMonth">Next month</button> <button id="pYear">Skip 1 year</button> <button id="pReset">Start over</button></p></div>
+</div>
+<div class="card"><h2>Your holdings</h2><table><thead><tr><th>Investment</th><th>You put in</th><th>Gain or loss</th><th>Value</th></tr></thead><tbody id="pHold"></tbody></table></div>
+<div class="card"><h2>Portfolio over time</h2><div id="pHist"></div></div>
+<small>Practice money only. Returns are assumptions with made-up ups and downs, not a forecast. Taxes and fees are not included.</small>
+</section>
+</main>
+<footer>Leftover. Your files are read in your browser and aren’t uploaded. This is a budgeting tool, not financial advice.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script>
+(()=>{
+const INFLATION=3.7; // US CPI, 12 months to November 2026 (Bureau of Labor Statistics)
+// name, assumed yearly return %, how much it swings in a year %
+const FUNDS=[["Regular savings",0.4,0],["High-yield savings",4.2,0],["Mixed stocks and bonds",5,10],["Stock index fund",7,16]];
+const KEY="leftover-portfolio";
+const fresh=()=>({cash:1000,put:1000,month:0,auto:"",hold:FUNDS.map(()=>({value:0,cost:0})),history:[]});
+let p=fresh();
+try{p=JSON.parse(localStorage.getItem(KEY))||p}catch{}
+
+const total=()=>p.cash+p.hold.reduce((s,h)=>s+h.value,0);
+const random=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+function buy(i,amount){p.cash-=amount;p.hold[i].value+=amount;p.hold[i].cost+=amount}
+function step(){
+  p.hold.forEach((h,i)=>{
+    const [,rate,swing]=FUNDS[i];
+    h.value*=Math.max(0,Math.pow(1+rate/100,1/12)+random()*swing/100/Math.sqrt(12));
+  });
+  const deposit=num("add");
+  p.cash+=deposit;p.put+=deposit;p.month++;
+  if(p.auto!=="")buy(+p.auto,deposit);
+  p.history.push([p.month,total()]);
+}
+function show(message){
+  const value=total();
+  $("pStats").innerHTML=stat("Portfolio value",money(value))+stat("Cash to invest",money(p.cash))+stat("Total gain or loss",money(value-p.put))+stat("In today’s dollars",money(value/Math.pow(1+INFLATION/100,p.month/12)))+stat("Inflation (you can’t change it)",INFLATION+"%")+stat("Time invested",`${Math.floor(p.month/12)} yr ${p.month%12} mo`);
+  $("pHold").innerHTML=FUNDS.map(([name],i)=>{const h=p.hold[i];return `<tr><td>${name}</td><td>${money(h.cost)}</td><td>${money(h.value-h.cost)}</td><td>${money(h.value)}</td></tr>`}).join("");
+  const points=p.month>24?p.history.filter(x=>x[0]%12===0):p.history,recent=points.slice(-15),top=Math.max(...recent.map(x=>x[1]),1);
+  $("pHist").innerHTML=recent.map(([m,v])=>line("Month "+m,money(v),v/top)).join("")||"<p>Press Next month to start.</p>";
+  $("pMsg").textContent=message||"";
+}
+const act=run=>()=>{const message=run();try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}show(message)};
+const advance=n=>act(()=>{
+  const before=total()+num("add")*n;
+  for(let k=0;k<n;k++)step();
+  const change=total()-before;
+  return `${change<0?"The market took":"Your investments earned"} ${money(Math.abs(change))}.`;
+});
+
+$("pFund").replaceChildren(...FUNDS.map(([n,r],i)=>new Option(`${n}, about ${r}% a year`,i)));
+$("pAuto").replaceChildren(new Option("Keep as cash",""),...FUNDS.map(([n],i)=>new Option(n,i)));
+$("pFund").value="3";$("pAuto").value=p.auto;
+$("pBuy").onclick=act(()=>{
+  const a=num("pAmt"),i=+$("pFund").value;
+  if(!a||a>p.cash+.005)return "You don’t have that much cash.";
+  buy(i,a);return `Bought ${money(a)} of ${FUNDS[i][0]}.`;
+});
+$("pSell").onclick=act(()=>{
+  const a=num("pAmt"),i=+$("pFund").value,h=p.hold[i];
+  if(!a||a>h.value+.005)return "You don’t own that much.";
+  h.cost*=Math.max(0,1-a/h.value);h.value=Math.max(0,h.value-a);p.cash+=a;
+  return `Sold ${money(a)} of ${FUNDS[i][0]}.`;
+});
+$("pCash").onclick=act(()=>{const a=num("pAmt");p.cash+=a;p.put+=a;return `Added ${money(a)} in cash.`});
+$("pAuto").onchange=act(()=>{p.auto=$("pAuto").value});
+$("pMonth").onclick=advance(1);
+$("pYear").onclick=advance(12);
+$("pReset").onclick=act(()=>{p=fresh();$("pAuto").value="";return "Portfolio reset."});
+show();
+})();
+</script>
+</body>
+</html>
